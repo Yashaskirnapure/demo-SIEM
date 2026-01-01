@@ -36,6 +36,29 @@ services:
       - "5044:5044"
     depends_on:
       - elasticsearch
+  
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx-logs:/var/log/nginx
+    networks:
+      - elk-net
+  
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.11.1
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./nginx-logs:/var/log/nginx:ro
+    networks:
+      - elk-net
+    depends_on:
+      - logstash
+
 
 
 networks:
